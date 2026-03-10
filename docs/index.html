@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>c dance Showcase</title>
+    <meta
+      name="description"
+      content="Curated Seedance 2.0 video showcases and prompt examples by c dance."
+    />
+    <style>
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --text: #e6edf3;
+        --muted: #9da7b3;
+        --line: #2f363d;
+        --brand: #3b82f6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #141c2b 0%, var(--bg) 45%);
+        color: var(--text);
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 16px 48px;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 34px;
+        line-height: 1.1;
+      }
+      .sub {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-block;
+        text-decoration: none;
+        color: #fff;
+        background: var(--brand);
+        border: 1px solid #558df3;
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 10px 14px;
+      }
+      .btn.alt {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--line);
+      }
+      .stats {
+        color: var(--muted);
+        margin-bottom: 18px;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000;
+      }
+      .body {
+        padding: 12px;
+      }
+      .title {
+        margin: 0 0 8px;
+        font-size: 16px;
+        line-height: 1.35;
+      }
+      .desc {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 10px;
+      }
+      .tag {
+        font-size: 12px;
+        color: #c7d2de;
+        border: 1px solid var(--line);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .links {
+        display: flex;
+        gap: 10px;
+      }
+      .links a {
+        color: #9fc2ff;
+        font-size: 13px;
+      }
+      footer {
+        margin-top: 24px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <h1>c dance Showcase</h1>
+          <p class="sub">Seedance 2.0 video cases with prompts and fast create links.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://cdance.ai/?utm_source=github&utm_medium=showcase&utm_campaign=cdance_showcase" target="_blank" rel="noopener noreferrer">Try c dance</a>
+          <a class="btn alt" href="https://cdance.ai/showcases?utm_source=github&utm_medium=showcase&utm_campaign=cdance_showcase" target="_blank" rel="noopener noreferrer">Open Full Gallery</a>
+        </div>
+      </section>
+
+      <div class="stats" id="stats">Loading showcases...</div>
+      <section class="grid" id="grid"></section>
+
+      <footer>
+        Built for external traffic from GitHub. Main site:
+        <a href="https://cdance.ai/?utm_source=github&utm_medium=showcase&utm_campaign=cdance_showcase" target="_blank" rel="noopener noreferrer">cdance.ai</a>
+      </footer>
+    </main>
+
+    <script>
+      const grid = document.getElementById("grid");
+      const stats = document.getElementById("stats");
+
+      function clip(text, max) {
+        if (!text) return "";
+        if (text.length <= max) return text;
+        return text.slice(0, max).trim() + "...";
+      }
+
+      fetch("./data/showcases.json")
+        .then((res) => res.json())
+        .then((items) => {
+          if (!Array.isArray(items) || items.length === 0) {
+            stats.textContent = "No showcase data found.";
+            return;
+          }
+
+          stats.textContent = items.length + " curated showcases";
+
+          const html = items
+            .map((item) => {
+              const tags = Array.isArray(item.tags) ? item.tags : [];
+              const createUrl = item.create_url
+                ? "https://cdance.ai" + item.create_url
+                : "https://cdance.ai/create?utm_source=github&utm_medium=showcase&utm_campaign=cdance_showcase";
+              let createHref = createUrl;
+              try {
+                const u = new URL(createUrl);
+                u.searchParams.set("utm_source", "github");
+                u.searchParams.set("utm_medium", "showcase");
+                u.searchParams.set("utm_campaign", "cdance_showcase");
+                createHref = u.toString();
+              } catch (_) {}
+
+              const video = item.video
+                ? '<video class="video" controls muted preload="metadata" poster="' +
+                  (item.poster || "") +
+                  '">' +
+                  '<source src="' +
+                  item.video +
+                  '" type="video/mp4" />' +
+                  "</video>"
+                : '<div class="video"></div>';
+
+              return (
+                '<article class="card">' +
+                video +
+                '<div class="body">' +
+                '<h2 class="title">' +
+                (item.title || "Untitled Showcase") +
+                "</h2>" +
+                '<p class="desc">' +
+                clip(item.prompt_preview || "", 140) +
+                "</p>" +
+                '<div class="tags">' +
+                tags.map((t) => '<span class="tag">' + t + "</span>").join("") +
+                "</div>" +
+                '<div class="links">' +
+                '<a href="' +
+                createHref +
+                '" target="_blank" rel="noopener noreferrer">Create Similar</a>' +
+                '<a href="https://cdance.ai/showcases?utm_source=github&utm_medium=showcase&utm_campaign=cdance_showcase" target="_blank" rel="noopener noreferrer">More Cases</a>' +
+                "</div>" +
+                "</div>" +
+                "</article>"
+              );
+            })
+            .join("");
+
+          grid.innerHTML = html;
+        })
+        .catch(() => {
+          stats.textContent = "Failed to load showcase data.";
+        });
+    </script>
+  </body>
+</html>
